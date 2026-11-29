@@ -1,0 +1,16 @@
+# github.com/diskfs/go-diskfs v1.9.5-0.20261105075318-044eda388da3
+## explicit; go 1.25.0
+github.com/diskfs/go-diskfs/backend
+github.com/diskfs/go-diskfs/backend/file
+github.com/diskfs/go-diskfs/filesystem
+github.com/diskfs/go-diskfs/filesystem/fat12
+github.com/diskfs/go-diskfs/filesystem/fat32
+github.com/diskfs/go-diskfs/partition/gpt
+github.com/diskfs/go-diskfs/partition/part
+github.com/diskfs/go-diskfs/util/timestamp
+# github.com/elliotwutingfeng/asciiset v0.0.0-20260129054604-cfde2086bc57
+## explicit; go 1.11
+github.com/elliotwutingfeng/asciiset
+# github.com/google/uuid v1.6.0
+## explicit
+github.com/google/uuid

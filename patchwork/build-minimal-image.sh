@@ -213,6 +213,7 @@ jexec "$bootstrap_jid" /rescue/sh -c "set -e
     if [ -r /usr/local/share/certs/ca-root-nss.crt ]; then
         export SSL_CA_CERT_FILE=/usr/local/share/certs/ca-root-nss.crt
     fi
+    printf 'PKG_RWHICH_DATABASE: NO;\n' > /usr/local/etc/pkg.conf
     pkg-static install -y -r FreeBSD-base \
     FreeBSD-caroot FreeBSD-openssl FreeBSD-zoneinfo \
     FreeBSD-runtime FreeBSD-rc FreeBSD-mtree FreeBSD-fetch \
@@ -225,7 +226,7 @@ jexec "$bootstrap_jid" /rescue/sh -c "set -e
 
 tag="$(jexec "$bootstrap_jid" freebsd-version)"
 
-tar -C "$jail_root" -cf - --one-file-system \
+tar -C "$jail_root" -cf - --one-file-system --no-read-sparse \
     --exclude var/cache/pkg \
     --exclude var/db/pkg/repos . | \
     podman import -c 'CMD /bin/sh' - freebsd-minimal:"$tag"

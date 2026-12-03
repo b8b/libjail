@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply fwcfg settings from the kernel command line
+After=local-fs.target tpm2-secrets.service
+Wants=tpm2-secrets.service
+Before=ssh.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fwcfg
+
+[Install]
+WantedBy=multi-user.target

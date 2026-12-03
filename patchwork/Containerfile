@@ -1,4 +1,5 @@
-FROM freebsd-minimal
+ARG BASE_IMAGE=freebsd-minimal
+FROM ${BASE_IMAGE}
 
 RUN pkg install -y FreeBSD-utilities FreeBSD-pam \
         FreeBSD-jail FreeBSD-pf FreeBSD-zfs FreeBSD-flua  \

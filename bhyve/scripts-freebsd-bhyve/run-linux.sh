@@ -74,7 +74,7 @@ if ! [ -e "$root_image" ]; then
             "$root_image" /vm/disk1
         echo "root=zfs:zroot/ROOT/default rw nomodeset" > "$root_image".env
     else
-        mke2fs -q -t ext4 -F -L rootfs -d /vm/disk1 "$root_image" "${ROOT_SIZE:-10g}"
+        mke2fs -q -t ext4 -F -L rootfs -O ^orphan_file -d /vm/disk1 "$root_image" "${ROOT_SIZE:-10g}"
         echo "root=LABEL=rootfs rw nomodeset" > "$root_image".env
     fi
 fi

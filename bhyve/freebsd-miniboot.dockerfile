@@ -83,6 +83,8 @@ RUN chmod 555 /etc/rc.d/fwcfg /etc/rc.d/tpm2_secrets && \
     chmod 755 /usr/local/sbin/tpm2-secrets-decrypt && \
     mkdir -p /etc/rc.conf.d && \
     echo 'growfs_enable="YES"' > /etc/rc.conf.d/growfs && \
+    printf 'zfs_enable="YES"\nzpool_reguid="zroot"\n' \
+        > /etc/rc.conf.d/zpoolreguid && \
     echo 'tpm2_secrets_enable="YES"' > /etc/rc.conf.d/tpm2_secrets && \
     echo 'fwcfg_enable="YES"' > /etc/rc.conf.d/fwcfg && \
     printf 'sshd_enable="YES"\nsshd_flags="%s"\n' \

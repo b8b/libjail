@@ -192,7 +192,33 @@ fwcfg_boot()
     done
 }
 
+fwcfg_sshkeys()
+{
+    [ -e /etc/ssh/ssh_host_ed25519_key ] && return 0
+    ssh-keygen -A
+}
+
+fwcfg_zpool_reguid()
+{
+    [ -e /var/lib/fwcfg/zpool.reguid ] && return 0
+    command -v zpool >/dev/null 2>&1 || return 0
+
+    reguided=
+
+    for pool in $(zpool list -H -o name 2>/dev/null); do
+        zpool reguid "$pool" || continue
+        reguided="$pool"
+    done
+
+    [ -n "$reguided" ] || return 0
+
+    mkdir -p /var/lib/fwcfg
+    : > /var/lib/fwcfg/zpool.reguid
+}
+
+fwcfg_sshkeys
 fwcfg_hostname
 fwcfg_timezone
 fwcfg_boot
+fwcfg_zpool_reguid
 fwcfg_swap

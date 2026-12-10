@@ -95,7 +95,7 @@ tpm_secrets_encrypt()
         tmp="$(mktemp -d /tmp/secretsXXXXXX)"
         mkdir -p "$tmp/esp"
 
-        age-keygen -o "$tmp/age.key" 2>/dev/null
+        age-keygen -pq=false -o "$tmp/age.key" 2>/dev/null
         recipient="$(age-keygen -y "$tmp/age.key")"
         grep '^AGE-SECRET-KEY-' "$tmp/age.key" > "$tmp/age.min"
 

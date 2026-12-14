@@ -54,6 +54,13 @@ vm_dns="$(awk '/^[[:space:]]*nameserver[[:space:]]/ {
     sep = ","
 }' /etc/resolv.conf 2>/dev/null || true)"
 
+vm_search="$(awk '/^[[:space:]]*search[[:space:]]/ {
+    for (i = 2; i <= NF; i++) {
+        printf "%s%s", sep, $i
+        sep = ","
+    }
+}' /etc/resolv.conf 2>/dev/null || true)"
+
 img_dir=/work
 mkdir -p "$img_dir"
 
@@ -105,7 +112,14 @@ for nameserver in $(printf '%s' "$vm_dns" | tr ',' ' '); do
     dns="$dns nameserver=$nameserver"
 done
 
-netcfg="ifname=$vm_iface:$vm_mac $ipcfg systemd.hostname=$vm_name$dns"
+domain_cfg=
+index=0
+for domain in $(printf '%s' "$vm_search" | tr ',' ' '); do
+    domain_cfg="$domain_cfg fwcfg.search.$index=$domain"
+    index=$((index + 1))
+done
+
+netcfg="ifname=$vm_iface:$vm_mac $ipcfg systemd.hostname=$vm_name$dns$domain_cfg"
 tzcfg=
 [ -z "${TZ:-}" ] || tzcfg="tz=$TZ"
 

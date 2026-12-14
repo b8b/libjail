@@ -8,6 +8,8 @@ set -eu
 #   fwcfg.timezone=Europe/Vienna
 #   fwcfg.swap.enable=NO
 #   fwcfg.swap.size=4G
+#   fwcfg.search.0=example.lan
+#   nameserver=10.0.0.1
 
 cmdline_get()
 {
@@ -52,6 +54,56 @@ fwcfg_hostname()
     if [ "$(systemctl is-enabled systemd-resolved 2>/dev/null)" = "enabled" ]; then
         link_to ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
     fi
+}
+
+fwcfg_dns()
+{
+    nameservers=
+    for arg in $(cat /proc/cmdline); do
+        case "$arg" in
+        nameserver=*) nameservers="$nameservers${nameservers:+ }${arg#*=}" ;;
+        esac
+    done
+
+    search=
+    index=0
+    while :; do
+        domain="$(cmdline_get "fwcfg.search.$index" || true)"
+        [ -n "$domain" ] || break
+        search="$search${search:+ }$domain"
+        index=$((index + 1))
+    done
+
+    [ -n "$nameservers$search" ] || return 0
+
+    # with systemd-resolved the search domains are set globally, the
+    # nameservers are passed to it by systemd-networkd already
+    if [ "$(systemctl is-enabled systemd-resolved 2>/dev/null)" = enabled ]; then
+        [ -z "$search" ] && return 0
+        mkdir -p /etc/systemd/resolved.conf.d
+        printf '[Resolve]\nDomains=%s\n' "$search" \
+            > /etc/systemd/resolved.conf.d/fwcfg.conf
+        systemctl try-restart systemd-resolved || true
+        return 0
+    fi
+
+    # /etc/resolv.conf is managed somewhere else here
+    [ -L /etc/resolv.conf ] && return 0
+
+    tmp=/etc/resolv.conf.fwcfg
+    {
+        if [ -n "$search" ]; then
+            printf 'search %s\n' "$search"
+        fi
+        if [ -n "$nameservers" ]; then
+            for nameserver in $nameservers; do
+                printf 'nameserver %s\n' "$nameserver"
+            done
+        else
+            grep -v '^[[:space:]]*\(search\|domain\)[[:space:]]' \
+                /etc/resolv.conf 2>/dev/null || true
+        fi
+    } > "$tmp" && mv -f "$tmp" /etc/resolv.conf
 }
 
 fwcfg_timezone()
@@ -218,6 +270,7 @@ fwcfg_zpool_reguid()
 
 fwcfg_sshkeys
 fwcfg_hostname
+fwcfg_dns
 fwcfg_timezone
 fwcfg_boot
 fwcfg_zpool_reguid

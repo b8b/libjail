@@ -89,7 +89,7 @@ RUN if ! getent passwd ubuntu >/dev/null; then \
 
 RUN test -e /usr/lib/systemd/user/dbus.socket && \
     test -e /usr/lib/systemd/user/dbus.service && \
-    test -n "$(find /usr/lib -path '*/security/pam_systemd.so' -print -quit)"
+    test -n "$(find -L /lib /usr/lib -path '*/security/pam_systemd.so' -print -quit 2>/dev/null)"
 
 # setup system settings
 RUN mkdir -p /boot/efi && \

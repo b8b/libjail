@@ -47,6 +47,9 @@ RUN apt-get update && \
         systemd \
         systemd-sysv \
         dbus \
+        dbus-user-session \
+        libpam-systemd \
+        libnss-systemd \
         udev \
         kmod \
         cryptsetup \
@@ -75,8 +78,18 @@ RUN if ! getent passwd ubuntu >/dev/null; then \
         useradd --create-home --uid 1001 --user-group \
             --home-dir /home/ubuntu --shell /bin/bash ubuntu; \
     fi; \
+    if ! grep -q '^ubuntu:' /etc/subuid; then \
+        usermod --add-subuids 100000-165535 ubuntu; \
+    fi; \
+    if ! grep -q '^ubuntu:' /etc/subgid; then \
+        usermod --add-subgids 100000-165535 ubuntu; \
+    fi; \
     install -d -m 700 -o ubuntu -g "$(id -gn ubuntu)" \
         "$(getent passwd ubuntu | cut -d: -f6)/.ssh"
+
+RUN test -e /usr/lib/systemd/user/dbus.socket && \
+    test -e /usr/lib/systemd/user/dbus.service && \
+    test -n "$(find /usr/lib -path '*/security/pam_systemd.so' -print -quit)"
 
 # setup system settings
 RUN mkdir -p /boot/efi && \
